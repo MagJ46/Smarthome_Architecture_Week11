@@ -1,4 +1,5 @@
 ﻿using SmartHomeController;
+using System.Security.Cryptography;
 
 namespace SmartHomeController
 {
@@ -8,6 +9,9 @@ namespace SmartHomeController
         // The controller keeps a list of devices. It never needs to know
         // which KIND of device is in the list: they are all SmartDevices.
         private List<SmartDevice> devices = new List<SmartDevice>();
+
+        //Create new device storage 
+        private DeviceStorage storage = new DeviceStorage(Path.Combine(AppContext.BaseDirectory, "devices.csv"));
 
         // Public properties
         public int DeviceCount
@@ -303,6 +307,26 @@ namespace SmartHomeController
             }
         }
 
+        private void LoadDevices()
+        {
+            Console.WriteLine($"Device file: {storage.FilePath}");
+
+            if (storage.FileExists() == true)
+            {
+                List<SmartDevice> loadDevices = storage.Load();
+                
+                foreach(SmartDevice device in loadDevices)
+                {
+                    AddDevice(device);
+                }
+                Console.WriteLine($"Loaded devices from file.");
+            }
+            else
+            {
+                AddStarterDevices();
+                Console.WriteLine("There was no deivces so I added these starter devices instead");
+            }
+        } 
 
 
         // Main controlling logic
@@ -311,7 +335,7 @@ namespace SmartHomeController
             try
             {
                 SmartHomeController controller = new SmartHomeController();
-                controller.AddStarterDevices();
+                controller.LoadDevices();
 
                 bool running = true;
                 while (running)
